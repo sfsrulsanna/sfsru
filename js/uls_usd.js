@@ -7,7 +7,18 @@ const REFRESH_INTERVAL = 5 * 60 * 1000;
 
 let chart = null;
 let allReadings = [];
-let selectedPeriod = 3;
+let selectedPeriod = "3h";
+
+const PERIODS = {
+  "3h": 3 * 60 * 60 * 1000,
+  "6h": 6 * 60 * 60 * 1000,
+  "12h": 12 * 60 * 60 * 1000,
+  "24h": 24 * 60 * 60 * 1000,
+  "3d": 3 * 24 * 60 * 60 * 1000,
+  "7d": 7 * 24 * 60 * 60 * 1000,
+  "14d": 14 * 24 * 60 * 60 * 1000,
+  "30d": 30 * 24 * 60 * 60 * 1000
+};
 
 const elements = {
   currentRate: document.getElementById("current-rate"),
@@ -66,25 +77,41 @@ function getTrendText(reading) {
 
 // Получение котировок за последние 24 часа
 async function loadReadings() {
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const since = new Date(
+    Date.now() - PERIODS["30d"]
+  ).toISOString();
 
-  const { data, error } = await supabase
-    .schema("yulsanna_glucose")
-    .from("currency_rates")
-    .select("yur_usd, previous_rate, rate_change, trend_direction, quoted_at, sensor_trend")
-    .gte("quoted_at", since)
-    .order("quoted_at", { ascending: true })
-    .limit(1000);
+  const pageSize = 1000;
+  let from = 0;
+  let readings = [];
 
-  if (error) {
-    console.error("Ошибка загрузки котировок:", error);
-    throw error;
+  while (true) {
+    const { data, error } = await supabase
+      .schema("yulsanna_glucose")
+      .from("currency_rates")
+      .select("yur_usd, previous_rate, rate_change, trend_direction, quoted_at, sensor_trend")
+      .gte("quoted_at", since)
+      .order("quoted_at", { ascending: true })
+      .range(from, from + pageSize - 1);
+
+    if (error) {
+      console.error("Ошибка загрузки котировок:", error);
+      throw error;
+    }
+
+    readings = readings.concat(data || []);
+
+    if (!data || data.length < pageSize) {
+      break;
+    }
+
+    from += pageSize;
   }
 
-  allReadings = data || [];
+  allReadings = readings;
 
   if (allReadings.length === 0) {
-    throw new Error("За последние 24 часа котировки не найдены.");
+    throw new Error("За последние 30 дней котировки не найдены.");
   }
 
   updateCurrentRate();
@@ -137,7 +164,7 @@ function updateStatistics() {
 
 // Построение графика
 function updateChart() {
-  const cutoff = Date.now() - selectedPeriod * 60 * 60 * 1000;
+  const cutoff = Date.now() - PERIODS[selectedPeriod];
 
   const readings = allReadings.filter(
     item => new Date(item.quoted_at).getTime() >= cutoff
@@ -231,7 +258,7 @@ document.querySelectorAll(".period-btn").forEach(button => {
     });
 
     button.classList.add("active");
-    selectedPeriod = Number(button.dataset.period);
+    selectedPeriod = button.dataset.period;
 
     updateChart();
   });
