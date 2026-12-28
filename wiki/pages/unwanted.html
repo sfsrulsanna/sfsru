@@ -23,26 +23,7 @@
     <meta name="msapplication-TileColor" content="#FFFFFF" />
     <meta name="msapplication-TileImage" content="../../../images/favicons/mstile-144x144.png" />
     <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/registry/criminal-registry.css"> <!-- переиспользуем стили -->
-    <style>
-        .no-data { text-align: center; padding: 3rem; color: #64748b; font-size: 1.1rem; grid-column: 1 / -1; }
-        .modal-content { display: grid; grid-template-columns: 1fr 1.5fr; gap: 2rem; }
-        @media (max-width: 768px) { .modal-content { grid-template-columns: 1fr; } }
-        .access-message.error { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; padding: 1.5rem; border-radius: 8px; text-align: center; font-size: 1.1rem; }
-        .auth-section { margin-top: 2rem; text-align: center; }
-        .auth-button { display: inline-block; background: linear-gradient(135deg, #ff6666, #cc0000); color: white; padding: 0.75rem 2rem; border-radius: 40px; text-decoration: none; font-weight: 600; border: none; cursor: pointer; transition: transform 0.2s; }
-        .auth-button:hover { transform: scale(1.05); }
-        .user-info { display: inline-flex; align-items: center; gap: 1rem; background: #f8f8f8; padding: 0.5rem 1.5rem; border-radius: 40px; border: 1px solid #ddd; }
-        .user-email { color: #333; font-weight: 500; }
-        .logout-btn { background: none; border: none; color: #cc0000; font-weight: 600; cursor: pointer; padding: 0.25rem 0.5rem; }
-        .logout-btn:hover { text-decoration: underline; }
-        /* Стили для миниатюр в модалке */
-        .photo-thumbnails { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
-        .photo-thumb { width: 80px; height: 80px; object-fit: cover; border-radius: 4px; cursor: pointer; border: 2px solid transparent; transition: border 0.2s; }
-        .photo-thumb:hover, .photo-thumb.active { border-color: #cc0000; }
-        .main-photo { aspect-ratio: 3/4; background: #f0f0f0; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-        .main-photo-img { width: 100%; height: 100%; object-fit: cover; }
-    </style>
+    <link rel="stylesheet" href="../../css/registry/criminal-registry.css">
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -71,17 +52,27 @@
         </div>
     </header>
 
-    <main class="main-content">
-        <div class="registry-container">
-            <h1 class="page-title">Реестр нежелательных лиц</h1>
-            <p class="page-subtitle">Лица, которым запрещён въезд или пребывание на территории СФСРЮ</p>
-
-            <div id="accessMessage" class="access-message"></div>
-
-            <div class="cards-grid" id="cardsGrid"></div>
-            <div class="auth-section" id="authSection"></div>
+<main class="main-content registry-main">
+    <div class="registry-container">
+        <div class="greeting-block">
+            <div class="greeting-emoji" aria-hidden="true">⛔</div>
+            <div class="greeting-content">
+                <h1 class="greeting-text">Реестр нежелательных лиц</h1>
+                <p class="greeting-subtitle">Лица, которым запрещён въезд или пребывание на территории СФСРЮ</p>
+            </div>
+            <div class="greeting-actions">
+                <a href="../../wiki/" class="greeting-action-link">
+                    <span aria-hidden="true">←</span> В Википедию
+                </a>
+            </div>
         </div>
-    </main>
+
+        <div id="accessMessage" class="access-message"></div>
+
+        <div class="cards-grid" id="cardsGrid"></div>
+        <div class="auth-section" id="authSection"></div>
+    </div>
+</main>
 
     <!-- Модальное окно -->
     <div class="modal-overlay" id="modalOverlay">
@@ -279,10 +270,9 @@
                                 const placeholder = photoDiv.querySelector('.loading-placeholder');
                                 if (placeholder) placeholder.style.display = 'none';
                                 const fallback = document.createElement('div');
-                                fallback.className = 'no-photo';
-                                fallback.textContent = 'Нет фото';
-                                fallback.style.cssText = 'display:flex; align-items:center; justify-content:center; height:100%; background:#f0f0f0; color:#999;';
-                                photoDiv.appendChild(fallback);
+								fallback.className = 'no-photo';
+								fallback.textContent = 'Нет фото';
+								photoDiv.appendChild(fallback);
                             }
                         }
                         observer.unobserve(card);
@@ -308,13 +298,13 @@
                     img.alt = 'Фото';
                     photoDiv.appendChild(img);
                 }
-            } catch (err) {
-                console.error('Ошибка загрузки фото:', err);
-                const photoDiv = card.querySelector('.card-photo');
-                if (photoDiv) {
-                    photoDiv.innerHTML = '<div class="no-photo" style="display:flex; align-items:center; justify-content:center; height:100%; background:#f0f0f0; color:#999;">Ошибка</div>';
-                }
-            }
+} catch (err) {
+    console.error('Ошибка загрузки фото:', err);
+    const photoDiv = card.querySelector('.card-photo');
+    if (photoDiv) {
+        photoDiv.innerHTML = '<div class="no-photo">Ошибка</div>';
+    }
+}
         }
 
         async function openModal(recordId) {

@@ -461,19 +461,21 @@
         }
 
         // -------------------- РЕНДЕРИНГ (единая точка) --------------------
-        function renderView() {
-            if (!recordsCache) return;
-            if (currentView === 'cards') {
-                renderCards();
-                viewCardsBtn.classList.add('active');
-                viewListBtn.classList.remove('active');
-            } else {
-                renderList();
-                viewListBtn.classList.add('active');
-                viewCardsBtn.classList.remove('active');
-            }
-            localStorage.setItem(VIEW_STORAGE_KEY, currentView);
-        }
+function renderView() {
+    if (!recordsCache) return;
+    if (currentView === 'cards') {
+        cardsGrid.classList.add('cards-grid');
+        renderCards();
+        viewCardsBtn.classList.add('active');
+        viewListBtn.classList.remove('active');
+    } else {
+        cardsGrid.classList.remove('cards-grid');
+        renderList();
+        viewListBtn.classList.add('active');
+        viewCardsBtn.classList.remove('active');
+    }
+    localStorage.setItem(VIEW_STORAGE_KEY, currentView);
+}
 
         // -------------------- РЕНДЕРИНГ КАРТОЧЕК (с фото) --------------------
         function renderCards() {
