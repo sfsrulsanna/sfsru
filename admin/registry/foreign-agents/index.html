@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Реестр иностранных агентов — Админ панель СФСРЮ</title>
+    <!-- favicons -->
     <link rel="apple-touch-icon-precomposed" sizes="57x57" href="../../../images/favicons/apple-touch-icon-57x57.png" />
     <link rel="apple-touch-icon-precomposed" sizes="114x114" href="../../../images/favicons/apple-touch-icon-114x114.png" />
     <link rel="apple-touch-icon-precomposed" sizes="72x72" href="../../../images/favicons/apple-touch-icon-72x72.png" />
@@ -25,7 +26,7 @@
     <link rel="stylesheet" href="../../css/admin.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        /* Все стили в одном месте (дизайн сохранён, добавлены минимальные фиксы) */
+        /* ===== Все стили в одном месте (дизайн сохранён, добавлены минимальные фиксы) ===== */
         .container { max-width: 1280px; margin: 0 auto; padding: 1rem; }
         .page-title { font-size: 1.75rem; font-weight: 600; margin-bottom: 0.5rem; color: #1e293b; border-left: 4px solid #7b091a; padding-left: 1rem; }
         .page-description { color: #64748b; margin-bottom: 2rem; font-size: 1rem; }
@@ -52,7 +53,7 @@
         .tab { padding: 0.75rem 1.5rem; background: none; border: none; font-size: 1rem; font-weight: 500; color: #64748b; cursor: pointer; transition: all 0.2s; border-bottom: 2px solid transparent; font-family: inherit; }
         .tab:hover { color: #1e293b; }
         .tab.active { color: #7b091a; border-bottom-color: #7b091a; }
-        .tab-static { cursor: default; }
+        .tab-static { cursor: default; pointer-events: none; }
         .tab-static:hover { color: #64748b; }
         .tab-static.active:hover { color: #7b091a; }
 
@@ -82,7 +83,7 @@
         .message { margin-top: 1rem; padding: 0.8rem; border-radius: 12px; }
         .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .error-msg { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-        .hidden { display: none; }
+        .hidden { display: none !important; }
 
         .app-details { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 2rem; max-width: 800px; margin: 0 auto; }
         .details-table { width: 100%; border-collapse: collapse; }
@@ -151,7 +152,7 @@
             </nav>
             <div class="admin-user">
                 <span id="adminEmail"></span>
-                <button id="logoutBtn" class="btn-logout"><i class="fas fa-sign-out-alt"></i></button>
+                <button id="logoutBtn" class="btn-logout" title="Выйти"><i class="fas fa-sign-out-alt"></i></button>
             </div>
         </div>
     </header>
@@ -166,7 +167,6 @@
         <p>Телефон: +7 (993) 609-81-26 | Почта: <a href="mailto:sfsr.ulsanna@gmail.com">sfsr.ulsanna@gmail.com</a></p>
     </footer>
 
-    <script src="../../js/mob-menu.js"></script>
     <script type="module">
         import { supabase } from '../../../js/supabase-config.js';
 
@@ -176,7 +176,8 @@
             individual: 'foreign_agents',
             legal: 'foreign_agents_org'
         };
-        const LOGIN_PAGE = '../../login.html';
+        // ⚠️ Если у админки свой login — поменяй на '../../login.html'. Если общий — оставь как есть.
+        const LOGIN_PAGE = '../../../login.html';
 
         // -------------------- Состояние --------------------
         let currentUser = null;
@@ -188,8 +189,26 @@
 
         const container = document.getElementById('appContainer');
 
+        // -------------------- Мобильное меню (inline, без внешнего файла) --------------------
+        (function setupMobileMenu() {
+            const menuToggle = document.querySelector('.menu-toggle');
+            const navMenu = document.querySelector('.nav-menu');
+            const menuOverlay = document.querySelector('.menu-overlay');
+            if (!menuToggle || !navMenu || !menuOverlay) return;
+            menuToggle.addEventListener('click', () => {
+                navMenu.classList.toggle('active');
+                menuOverlay.classList.toggle('active');
+                document.body.classList.toggle('menu-open');
+            });
+            menuOverlay.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                menuOverlay.classList.remove('active');
+                document.body.classList.remove('menu-open');
+            });
+        })();
+
         // -------------------- Проверка администратора --------------------
-        // Доступ только если пользователь авторизован И в public.users его role = 'admin'
+        // Доступ только если: 1) сессия есть; 2) public.users.role = 'admin'
         async function requireAdmin() {
             try {
                 const { data: { user }, error: userError } = await supabase.auth.getUser();
@@ -226,17 +245,12 @@
         function escapeHTML(unsafe) {
             if (unsafe === null || unsafe === undefined) return '';
             return String(unsafe).replace(/[&<>"']/g, m => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;'
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[m]));
         }
 
         function formatDate(dateStr) {
             if (!dateStr) return '—';
-            // Явно обрабатываем YYYY-MM-DD, чтобы не сдвигать день из-за часового пояса
             const isoMatch = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
             if (isoMatch) return `${isoMatch[3]}.${isoMatch[2]}.${isoMatch[1]}`;
             const d = new Date(dateStr);
@@ -251,10 +265,7 @@
             try {
                 const d = new Date(dateStr);
                 if (isNaN(d.getTime())) return '';
-                const year = d.getFullYear();
-                const month = String(d.getMonth() + 1).padStart(2, '0');
-                const day = String(d.getDate()).padStart(2, '0');
-                return `${year}-${month}-${day}`;
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
             } catch { return ''; }
         }
 
@@ -262,12 +273,8 @@
             if (!text || text === '—') return '—';
             const items = String(text).split(',').map(s => s.trim()).filter(Boolean);
             const linked = items.map(item => {
-                if (item.includes('@') && !item.startsWith('http')) {
-                    return `<a href="mailto:${escapeHTML(item)}">${escapeHTML(item)}</a>`;
-                }
-                if (/^https?:\/\//i.test(item)) {
-                    return `<a href="${escapeHTML(item)}" target="_blank" rel="noopener">${escapeHTML(item)}</a>`;
-                }
+                if (item.includes('@') && !item.startsWith('http')) return `<a href="mailto:${escapeHTML(item)}">${escapeHTML(item)}</a>`;
+                if (/^https?:\/\//i.test(item)) return `<a href="${escapeHTML(item)}" target="_blank" rel="noopener">${escapeHTML(item)}</a>`;
                 if (/^[\+]?[\d\s\(\)\-]{5,}$/.test(item.replace(/\s/g, ''))) {
                     const cleaned = item.replace(/[^\d+]/g, '');
                     return `<a href="tel:${escapeHTML(cleaned)}">${escapeHTML(item)}</a>`;
@@ -295,7 +302,6 @@
                 el = document.createElement('div');
                 el.id = 'message';
                 el.className = 'message hidden';
-                // Куда вставить: если есть .form-card — туда; иначе в начало container
                 const formCard = document.querySelector('.form-card');
                 if (formCard) formCard.appendChild(el);
                 else container.insertBefore(el, container.firstChild);
@@ -324,7 +330,6 @@
             renderPage();
         }
 
-        // -------------------- Рендеринг страниц --------------------
         function renderPage() {
             switch (currentPage) {
                 case 'home': renderHome(); break;
@@ -397,7 +402,6 @@
             });
             document.getElementById('applyFilters').addEventListener('click', applyFilters);
             document.getElementById('searchInput').addEventListener('keyup', e => { if (e.key === 'Enter') applyFilters(); });
-
             await loadAllData();
         }
 
@@ -451,12 +455,9 @@
                 thead.innerHTML = '';
                 return;
             }
-            let headers = [];
-            if (currentType === 'individual') {
-                headers = ['№ п/п', 'ФИО', 'Псевдоним', 'ИНН', 'Дата включения', 'Дата исключения'];
-            } else {
-                headers = ['№ п/п', 'Краткое название', 'Полное наименование', 'ИНН', 'Дата включения', 'Дата исключения'];
-            }
+            const headers = currentType === 'individual'
+                ? ['№ п/п', 'ФИО', 'Псевдоним', 'ИНН', 'Дата включения', 'Дата исключения']
+                : ['№ п/п', 'Краткое название', 'Полное наименование', 'ИНН', 'Дата включения', 'Дата исключения'];
             thead.innerHTML = `<tr>${headers.map(h => `<th>${escapeHTML(h)}</th>`).join('')}</tr>`;
             tbody.innerHTML = data.map(item => {
                 const serial = item.serial_number ?? item.id;
@@ -498,7 +499,7 @@
                         <button class="tab ${type === 'individual' ? 'active' : ''}" data-type="individual">Физическое лицо</button>
                         <button class="tab ${type === 'legal' ? 'active' : ''}" data-type="legal">Юридическое лицо</button>
                     </div>
-                    <form id="addForm">
+                    <form id="addForm" novalidate>
                         <div id="individualFields" class="field-group" style="${type === 'individual' ? 'display:block' : 'display:none'}">
                             ${buildIndividualForm({})}
                         </div>
@@ -524,7 +525,7 @@
                     <div id="message" class="message hidden"></div>
                 </div>
             `;
-            // Снимаем required со скрытой формы, иначе HTML5 не даст отправить
+            // Снимаем required со скрытой формы (иначе HTML5 не даст отправить)
             if (type === 'individual') {
                 document.getElementById('legalFields').querySelectorAll('[required]').forEach(el => el.removeAttribute('required'));
             } else {
@@ -608,11 +609,11 @@
                 const files = Array.from(input.files);
                 if (type === 'photos') tempFiles.photos = files;
                 else tempFiles.documents = files;
-                renderPreview(preview, files, type);
+                renderPreview(preview, files, type, input);
             });
         }
 
-        function renderPreview(previewContainer, files, type) {
+        function renderPreview(previewContainer, files, type, inputEl) {
             previewContainer.innerHTML = '';
             files.forEach((file, idx) => {
                 const div = document.createElement('div');
@@ -636,26 +637,21 @@
                     e.stopPropagation();
                     const arr = type === 'photos' ? tempFiles.photos : tempFiles.documents;
                     arr.splice(idx, 1);
-                    const inputEl = document.getElementById(type === 'photos' ? 'photoUpload' : (type === 'photos' ? 'photoUpload' : 'docUpload'));
-                    // Сбрасываем input только если это add-форма; в edit там другие id
                     try {
-                        const realInput = type === 'photos'
-                            ? (document.getElementById('photoUpload') || document.getElementById('photoUploadEdit'))
-                            : (document.getElementById('docUpload') || document.getElementById('docUploadEdit'));
-                        if (realInput) {
+                        if (inputEl) {
                             const dt = new DataTransfer();
                             arr.forEach(f => dt.items.add(f));
-                            realInput.files = dt.files;
+                            inputEl.files = dt.files;
                         }
-                    } catch {}
-                    renderPreview(previewContainer, arr, type);
+                    } catch (err) { console.warn('DataTransfer unavailable:', err); }
+                    renderPreview(previewContainer, arr, type, inputEl);
                 });
                 div.appendChild(removeBtn);
                 previewContainer.appendChild(div);
             });
         }
 
-        // -------------------- Общий парсер формы (для add и edit) --------------------
+        // -------------------- Общий парсер формы --------------------
         function collectIndividualData() {
             return {
                 full_name: document.getElementById('full_name').value.trim(),
@@ -710,7 +706,7 @@
             e.preventDefault();
             const type = currentType;
             const table = getTable();
-            let data = type === 'individual' ? collectIndividualData() : collectLegalData();
+            const data = type === 'individual' ? collectIndividualData() : collectLegalData();
 
             if (type === 'individual' && !data.full_name) {
                 showMessage('Полное имя обязательно', 'error-msg');
@@ -762,7 +758,7 @@
             const id = currentId;
             const recordType = currentType; // фиксируем тип — при редактировании его менять нельзя
             if (!id) { navigate('home'); return; }
-            const table = getTable();
+            const table = TABLES[recordType];
             const { data, error } = await supabase.schema('registry').from(table).select('*').eq('id', id).single();
             if (error || !data) { showMessage('Запись не найдена', 'error-msg'); navigate('home'); return; }
 
@@ -777,7 +773,7 @@
                         <span class="tab tab-static ${recordType === 'individual' ? 'active' : ''}">Физическое лицо</span>
                         <span class="tab tab-static ${recordType === 'legal' ? 'active' : ''}">Юридическое лицо</span>
                     </div>
-                    <form id="editForm">
+                    <form id="editForm" novalidate>
                         <div id="individualFields" style="${recordType === 'individual' ? 'display:block' : 'display:none'}">
                             ${buildIndividualForm(data)}
                         </div>
@@ -821,7 +817,7 @@
         async function handleEditSubmit(e, oldData, recordType) {
             e.preventDefault();
             const table = TABLES[recordType];
-            let data = recordType === 'individual' ? collectIndividualData() : collectLegalData();
+            const data = recordType === 'individual' ? collectIndividualData() : collectLegalData();
 
             if (recordType === 'individual' && !data.full_name) {
                 showMessage('Полное имя обязательно', 'error-msg');
@@ -863,9 +859,143 @@
             const id = currentId;
             const type = currentType;
             if (!id) { navigate('home'); return; }
-            const table = getTable();
+            const table = TABLES[type];
             const { data, error } = await supabase.schema('registry').from(table).select('*').eq('id', id).single();
-            if (error || !data) { showMessage('Запись не найдена', 'error-msg'); navigate('home'); return; }
+            if (error || !data) {
+                container.innerHTML = `<div class="error">Запись не найдена</div>`;
+                return;
+            }
 
             const photoUrls = await getSignedUrls(data.photo_paths || []);
-            const docUrls = await getSigned
+            const docUrls = await getSignedUrls(data.document_paths || []);
+
+            const fields = type === 'individual' ? [
+                ['№ п/п', data.serial_number ?? data.id],
+                ['ФИО', data.full_name],
+                ['Псевдоним', data.alias || '—'],
+                ['Основания', data.reason || '—'],
+                ['Дата включения', formatDate(data.inclusion_date)],
+                ['Дата исключения', formatDate(data.exclusion_date)],
+                ['Домены', linkifyList(data.domain || '—')],
+                ['Тип', data.type || '—'],
+                ['ИНН', data.inn || '—'],
+                ['СНИЛС', data.nss || '—'],
+                ['Дата рождения', data.birth_date ? formatDate(data.birth_date) : '—'],
+                ['Email', linkifyList(data.email || '—')],
+                ['Телефоны', linkifyList(data.phone_number || '—')],
+                ['Спецсчёт', data.account_number || '—'],
+                ['Банк', data.bank_name || '—'],
+                ['БИК', data.bic || '—'],
+                ['Корр. счёт', data.corr_account || '—'],
+                ['Дата открытия счёта', formatDate(data.account_open_date)],
+                ['Доп. данные', data.more || '—']
+            ] : [
+                ['№ п/п', data.serial_number ?? data.id],
+                ['Полное наименование', data.org_name],
+                ['Краткое название', data.org_short_name || '—'],
+                ['ИНН', data.inn || '—'],
+                ['ОГРН', data.ogrn || '—'],
+                ['Дата образования', formatDate(data.establishment_date)],
+                ['Руководитель', data.head || '—'],
+                ['Участники', data.participants || '—'],
+                ['Основания', data.reason || '—'],
+                ['Дата включения', formatDate(data.inclusion_date)],
+                ['Дата исключения', formatDate(data.exclusion_date)],
+                ['Домены', linkifyList(data.domain || '—')],
+                ['Тип', data.type || '—'],
+                ['Адрес', data.address || '—'],
+                ['Email', linkifyList(data.email || '—')],
+                ['Телефоны', linkifyList(data.phone_number || '—')],
+                ['Спецсчёт', data.account_number || '—'],
+                ['Банк', data.bank_name || '—'],
+                ['БИК', data.bic || '—'],
+                ['Корр. счёт', data.corr_account || '—'],
+                ['Дата открытия счёта', formatDate(data.account_open_date)],
+                ['Доп. данные', data.more || '—']
+            ];
+
+            container.innerHTML = `
+                <div class="back-link"><a href="#" onclick="window.navigate('all', {type:'${escapeHTML(type)}'}); return false;"><i class="fas fa-arrow-left"></i> Вернуться к списку</a></div>
+                <h1 class="page-title">Просмотр записи</h1>
+                <div class="app-details">
+                    <div class="photo-section">
+                        <div>
+                            ${photoUrls.length
+                                ? `<img class="photo-main" src="${photoUrls[0]}" alt="Фото" id="viewMainPhoto">`
+                                : '<div class="photo-main" style="background:#f0f0f0;display:flex;align-items:center;justify-content:center;color:#999;">Нет фото</div>'}
+                            <div class="photo-thumbnails" id="viewThumbnails">
+                                ${photoUrls.map((url, i) => `<img src="${url}" class="thumbnail ${i === 0 ? 'active' : ''}" data-index="${i}">`).join('')}
+                            </div>
+                        </div>
+                        <div style="flex:1;">
+                            <table class="details-table" id="viewDetailsTable">
+                                ${fields.map(([label, value]) => `<tr><th>${escapeHTML(label)}</th><td>${value}</td></tr>`).join('')}
+                            </table>
+                        </div>
+                    </div>
+                    <div style="margin-top:1.5rem;border-top:1px solid #e2e8f0;padding-top:1rem;">
+                        <h4>📄 Документы</h4>
+                        <div class="documents-list">
+                            ${docUrls.length
+                                ? docUrls.map((url, i) => `<a href="${url}" target="_blank" rel="noopener" class="document-link"><i class="fas fa-file-pdf"></i> Документ ${i + 1}</a>`).join('')
+                                : 'Нет документов'}
+                        </div>
+                    </div>
+                    <div class="action-buttons" style="margin-top:1.5rem;">
+                        <a href="#" class="btn btn-primary" onclick="window.navigate('edit', {id:'${escapeHTML(String(id))}', type:'${escapeHTML(type)}'}); return false;"><i class="fas fa-edit"></i> Редактировать</a>
+                        <button class="btn btn-danger" id="deleteBtn"><i class="fas fa-trash-alt"></i> Удалить</button>
+                    </div>
+                </div>
+            `;
+
+            // Переключение миниатюр
+            document.querySelectorAll('.thumbnail').forEach(thumb => {
+                thumb.addEventListener('click', () => {
+                    document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+                    thumb.classList.add('active');
+                    const main = document.getElementById('viewMainPhoto');
+                    if (main) main.src = thumb.src;
+                });
+            });
+
+            // Удаление
+            document.getElementById('deleteBtn').addEventListener('click', async () => {
+                if (!confirm('Удалить запись?')) return;
+                const { error } = await supabase.schema('registry').from(table).delete().eq('id', id);
+                if (error) { alert('Ошибка: ' + error.message); return; }
+                alert('Запись удалена');
+                navigate('all', { type });
+            });
+        }
+
+        // -------------------- Инициализация --------------------
+        window.navigate = navigate;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!await requireAdmin()) return;
+
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user?.email) document.getElementById('adminEmail').textContent = user.email;
+            currentUser = user;
+
+            const params = new URLSearchParams(window.location.search);
+            const page = params.get('page') || 'home';
+            const type = params.get('type') || 'individual';
+            const id = params.get('id');
+            navigate(page, { type, id });
+
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                await supabase.auth.signOut();
+                window.location.href = LOGIN_PAGE;
+            });
+
+            window.addEventListener('popstate', (e) => {
+                if (e.state) {
+                    const { page: p, params: pr } = e.state;
+                    navigate(p, pr);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
