@@ -27,72 +27,84 @@
     <meta name="msapplication-wide310x150logo" content="../../../images/favicons/mstile-310x150.png" />
     <meta name="msapplication-square310x310logo" content="../../../images/favicons/mstile-310x310.png" />
     <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/registry/foreign-agent.css">
+    <link rel="stylesheet" href="../../css/wiki/registry.css">
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
     <style>
+        /* ============ Страничные стили: табы, таблица, модалка ============
+           Базовые стили (фон, карточки, кнопки, авторизация, сообщения)
+           берутся из wiki/registry.css. Здесь — только специфика этой
+           страницы, выдержанная в палитре Википедии СФСРЮ.
+           ================================================================ */
+
+        /* ---- Табы ---- */
         .tabs {
             display: flex;
             gap: 0.5rem;
             margin-bottom: 2rem;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e5e7eb;
         }
         .tab {
             padding: 0.75rem 1.5rem;
             background: none;
             border: none;
+            font-family: inherit;
             font-size: 1rem;
             font-weight: 500;
-            color: #64748b;
+            color: #6b6b6b;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: color 0.2s ease, border-color 0.2s ease;
             border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
         }
-        .tab:hover {
-            color: #1e293b;
-        }
+        .tab:hover { color: #1a1a1a; }
         .tab.active {
-            color: #7b091a;
-            border-bottom-color: #7b091a;
+            color: #b30000;
+            border-bottom-color: #b30000;
+            font-weight: 600;
         }
+
+        /* ---- Таблица ---- */
         .table-wrapper {
             overflow-x: auto;
+            margin-bottom: 1.5rem;
         }
         .registry-table {
             width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 12px;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: #ffffff;
+            border: 1px solid #ececec;
+            border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
         }
         .registry-table th,
         .registry-table td {
-            padding: 12px 16px;
+            padding: 14px 18px;
             text-align: left;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.95rem;
         }
         .registry-table th {
-            background: #f8fafc;
-            font-weight: 600;
-            color: #0f172a;
+            background: #fafafa;
+            font-weight: 700;
+            color: #1a1a1a;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
         }
-        .registry-table tr:hover td {
-            background: #fef9e3;
+        .registry-table td { color: #444; }
+        .registry-table tbody tr {
+            transition: background-color 0.15s ease;
             cursor: pointer;
         }
-        .access-message {
-            background: #fef9e3;
-            border-left: 4px solid #7b091a;
-            padding: 1rem;
-            margin-bottom: 1rem;
+        .registry-table tbody tr:hover td { background: #fff9f9; }
+        .registry-table tbody tr:hover td:first-child {
+            box-shadow: inset 4px 0 0 #b30000;
         }
-        .auth-section {
-            margin-top: 2rem;
-            text-align: center;
-        }
-        .modal {
-            max-width: 1000px;
-        }
+
+        /* ---- Модалка: адаптация под эту страницу (широкая, фото + поля) ---- */
+        .modal { max-width: 1000px !important; }
         .modal-body {
             display: flex;
             flex-direction: column;
@@ -114,9 +126,10 @@
             width: 100%;
             aspect-ratio: 3 / 4;
             object-fit: cover;
-            border-radius: 8px;
-            background: #f0f0f0;
-            border: 1px solid #ddd;
+            border-radius: 12px;
+            background: #f5f5f5;
+            border: 1px solid #f1d7d7;
+            box-shadow: 0 6px 18px rgba(179, 0, 0, 0.08);
         }
         .modal-thumbnails {
             display: flex;
@@ -128,13 +141,16 @@
             width: 50px;
             height: 50px;
             object-fit: cover;
-            border-radius: 4px;
+            border-radius: 8px;
             border: 2px solid transparent;
             cursor: pointer;
-            transition: border-color 0.2s;
+            background: #f0f0f0;
+            transition: border-color 0.2s ease, transform 0.15s ease;
         }
+        .thumbnail:hover,
         .thumbnail.active {
-            border-color: #7b091a;
+            border-color: #b30000;
+            transform: translateY(-1px);
         }
         .modal-info-table {
             flex: 1;
@@ -143,51 +159,83 @@
         .agent-info-table {
             display: grid;
             grid-template-columns: auto 1fr;
-            gap: 0.75rem 1rem;
+            gap: 0 1rem;
+            border: 1px solid #f0f0f0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            background: #ffffff;
         }
-        .info-row {
-            display: contents;
-        }
+        .info-row { display: contents; }
         .info-label {
             font-weight: 600;
-            color: #0f172a;
-            background: #f8fafc;
-            padding: 0.5rem;
-            border-radius: 6px;
+            color: #888;
+            font-size: 0.85rem;
+            background: transparent;
+            padding: 0.5rem 0;
+            align-self: center;
+            border-bottom: 1px solid #f5f5f5;
         }
         .info-value {
-            padding: 0.5rem;
-            color: #1e293b;
+            padding: 0.5rem 0;
+            color: #1f1f1f;
+            font-size: 0.92rem;
+            word-break: break-word;
+            border-bottom: 1px solid #f5f5f5;
         }
+
+        /* Убираем нижнюю границу у последней пары label/value */
+        .agent-info-table > .info-label:nth-last-of-type(2),
+        .agent-info-table > .info-value:nth-last-of-type(1) {
+            border-bottom: none;
+        }
+
         .warning-badge {
             display: inline-block;
-            background: #fee2e2;
-            color: #7b091a;
-            padding: 0.25rem 0.75rem;
+            background: #fff0f0;
+            color: #b30000;
+            border: 1px solid #f5c6c6;
+            padding: 6px 14px;
             border-radius: 20px;
             font-size: 0.8rem;
+            font-weight: 600;
         }
+
         .documents-section {
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid #f0f0f0;
             padding-top: 1rem;
         }
         .documents-section h4 {
-            margin: 0 0 0.5rem 0;
-            color: #0f172a;
+            margin: 0 0 0.75rem 0;
+            color: #b30000;
+            font-size: 1.05rem;
+            font-weight: 700;
         }
         .document-link {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             margin: 0.25rem 0.5rem 0.25rem 0;
-            padding: 0.3rem 0.8rem;
-            background: #f1f5f9;
-            border-radius: 20px;
+            padding: 8px 16px;
+            background: #fafafa;
+            border: 1px solid #ececec;
+            border-radius: 10px;
             text-decoration: none;
-            color: #1e293b;
-            font-size: 0.9rem;
+            color: #1f1f1f;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
         }
         .document-link:hover {
-            background: #e2e8f0;
+            border-color: #b30000;
+            background: #fff9f9;
+            color: #b30000;
         }
+
+        .modal-footer {
+            text-align: right;
+        }
+
+        /* ---- Адаптивность модалки и таблицы ---- */
         @media (max-width: 768px) {
             .modal-top {
                 flex-direction: column;
@@ -200,16 +248,21 @@
             }
             .agent-info-table {
                 grid-template-columns: 1fr;
-                gap: 0.5rem;
+                gap: 0;
             }
             .info-row {
                 display: block;
-                margin-bottom: 0.5rem;
+                padding: 10px 0;
+                border-bottom: 1px solid #f0f0f0;
             }
+            .info-row:last-child { border-bottom: none; }
             .info-label {
                 display: block;
-                margin-bottom: 0.25rem;
+                margin-bottom: 4px;
+                padding: 0;
+                border-bottom: none;
             }
+            .info-value { padding: 0; border-bottom: none; }
         }
     </style>
 </head>
@@ -239,10 +292,20 @@
         </div>
     </header>
 
-    <main class="main-content">
+    <main class="main-content registry-main">
         <div class="registry-container">
-            <h1 class="page-title">Реестр лиц, осуществляющих деятельность под иностранным влиянием</h1>
-            <p class="page-subtitle">Федеральный реестр, ведущийся в соответствии с законодательством СФСРЮ</p>
+            <div class="greeting-block">
+                <div class="greeting-emoji" aria-hidden="true">🔍</div>
+                <div class="greeting-content">
+                    <h1 class="greeting-text">Реестр лиц под иностранным влиянием</h1>
+                    <p class="greeting-subtitle">Федеральный реестр, ведущийся в соответствии с законодательством СФСРЮ</p>
+                </div>
+                <div class="greeting-actions">
+                    <a href="../../wiki/" class="greeting-action-link">
+                        <span aria-hidden="true">←</span> В Википедию
+                    </a>
+                </div>
+            </div>
 
             <div id="accessMessage" class="access-message"></div>
 
