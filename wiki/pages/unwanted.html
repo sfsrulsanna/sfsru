@@ -23,7 +23,7 @@
     <meta name="msapplication-TileColor" content="#FFFFFF" />
     <meta name="msapplication-TileImage" content="../../../images/favicons/mstile-144x144.png" />
     <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/registry/criminal-registry.css">
+    <link rel="stylesheet" href="../../css/wiki/registry.css">
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -52,27 +52,27 @@
         </div>
     </header>
 
-<main class="main-content registry-main">
-    <div class="registry-container">
-        <div class="greeting-block">
-            <div class="greeting-emoji" aria-hidden="true">⛔</div>
-            <div class="greeting-content">
-                <h1 class="greeting-text">Реестр нежелательных лиц</h1>
-                <p class="greeting-subtitle">Лица, которым запрещён въезд или пребывание на территории СФСРЮ</p>
+    <main class="main-content registry-main">
+        <div class="registry-container">
+            <div class="greeting-block">
+                <div class="greeting-emoji" aria-hidden="true">⛔</div>
+                <div class="greeting-content">
+                    <h1 class="greeting-text">Реестр нежелательных лиц</h1>
+                    <p class="greeting-subtitle">Лица, которым запрещён въезд или пребывание на территории СФСРЮ</p>
+                </div>
+                <div class="greeting-actions">
+                    <a href="../../wiki/" class="greeting-action-link">
+                        <span aria-hidden="true">←</span> В Википедию
+                    </a>
+                </div>
             </div>
-            <div class="greeting-actions">
-                <a href="../../wiki/" class="greeting-action-link">
-                    <span aria-hidden="true">←</span> В Википедию
-                </a>
-            </div>
+
+            <div id="accessMessage" class="access-message"></div>
+
+            <div class="cards-grid" id="cardsGrid"></div>
+            <div class="auth-section" id="authSection"></div>
         </div>
-
-        <div id="accessMessage" class="access-message"></div>
-
-        <div class="cards-grid" id="cardsGrid"></div>
-        <div class="auth-section" id="authSection"></div>
-    </div>
-</main>
+    </main>
 
     <!-- Модальное окно -->
     <div class="modal-overlay" id="modalOverlay">
@@ -261,7 +261,7 @@
                     if (entry.isIntersecting) {
                         const card = entry.target;
                         const id = card.dataset.id;
-                        const record = recordsCache.find(r => r.id === id);
+                        const record = recordsCache.find(r => String(r.id) === String(id));
                         if (record && record.photo_paths && record.photo_paths.length) {
                             loadPhotoForCard(card, record.photo_paths[0]);
                         } else {
@@ -270,9 +270,9 @@
                                 const placeholder = photoDiv.querySelector('.loading-placeholder');
                                 if (placeholder) placeholder.style.display = 'none';
                                 const fallback = document.createElement('div');
-								fallback.className = 'no-photo';
-								fallback.textContent = 'Нет фото';
-								photoDiv.appendChild(fallback);
+                                fallback.className = 'no-photo';
+                                fallback.textContent = 'Нет фото';
+                                photoDiv.appendChild(fallback);
                             }
                         }
                         observer.unobserve(card);
@@ -298,17 +298,17 @@
                     img.alt = 'Фото';
                     photoDiv.appendChild(img);
                 }
-} catch (err) {
-    console.error('Ошибка загрузки фото:', err);
-    const photoDiv = card.querySelector('.card-photo');
-    if (photoDiv) {
-        photoDiv.innerHTML = '<div class="no-photo">Ошибка</div>';
-    }
-}
+            } catch (err) {
+                console.error('Ошибка загрузки фото:', err);
+                const photoDiv = card.querySelector('.card-photo');
+                if (photoDiv) {
+                    photoDiv.innerHTML = '<div class="no-photo">Ошибка</div>';
+                }
+            }
         }
 
         async function openModal(recordId) {
-            const record = recordsCache.find(r => r.id === recordId);
+            const record = recordsCache.find(r => String(r.id) === String(recordId));
             if (!record) return;
 
             document.getElementById('modalFullName').textContent = record.full_name;
