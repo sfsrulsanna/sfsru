@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Реестр иностранных агентов — Админ панель СФСРЮ</title>
-    <!-- favicons -->
     <link rel="apple-touch-icon-precomposed" sizes="57x57" href="../../../images/favicons/apple-touch-icon-57x57.png" />
     <link rel="apple-touch-icon-precomposed" sizes="114x114" href="../../../images/favicons/apple-touch-icon-114x114.png" />
     <link rel="apple-touch-icon-precomposed" sizes="72x72" href="../../../images/favicons/apple-touch-icon-72x72.png" />
@@ -26,7 +25,7 @@
     <link rel="stylesheet" href="../../css/admin.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        /* Все стили в одном месте */
+        /* Все стили в одном месте (дизайн сохранён, добавлены минимальные фиксы) */
         .container { max-width: 1280px; margin: 0 auto; padding: 1rem; }
         .page-title { font-size: 1.75rem; font-weight: 600; margin-bottom: 0.5rem; color: #1e293b; border-left: 4px solid #7b091a; padding-left: 1rem; }
         .page-description { color: #64748b; margin-bottom: 2rem; font-size: 1rem; }
@@ -38,20 +37,24 @@
         .stat-number { font-size: 2.5rem; font-weight: 700; color: #7b091a; margin-bottom: 0.5rem; }
         .stat-label { color: #475569; font-size: 0.9rem; font-weight: 500; }
         .action-buttons { display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; flex-wrap: wrap; }
+        .btn { padding: 0.85rem 2rem; font-size: 1rem; font-weight: 500; border-radius: 40px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; border: none; transition: all 0.2s; font-family: inherit; }
         .btn-large { padding: 0.85rem 2rem; font-size: 1rem; font-weight: 500; border-radius: 40px; }
         .btn-primary { background: linear-gradient(135deg, #007bff, #0056b3); color: white; border: none; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; }
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,123,255,0.2); }
-        .btn-success { background: linear-gradient(135deg, #28a745, #1e7e34); }
+        .btn-success { background: linear-gradient(135deg, #28a745, #1e7e34); color: white; }
         .btn-success:hover { background: linear-gradient(135deg, #218838, #1a6e2f); }
-        .btn-danger { background: linear-gradient(135deg, #dc3545, #bd2130); }
+        .btn-danger { background: linear-gradient(135deg, #dc3545, #bd2130); color: white; border: none; cursor: pointer; transition: all 0.2s; }
         .btn-danger:hover { background: linear-gradient(135deg, #c82333, #a71d2a); }
         .btn-secondary { background: #6c757d; color: white; }
         .btn-secondary:hover { background: #5a6268; }
 
         .tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 1px solid #e2e8f0; }
-        .tab { padding: 0.75rem 1.5rem; background: none; border: none; font-size: 1rem; font-weight: 500; color: #64748b; cursor: pointer; transition: all 0.2s; border-bottom: 2px solid transparent; }
+        .tab { padding: 0.75rem 1.5rem; background: none; border: none; font-size: 1rem; font-weight: 500; color: #64748b; cursor: pointer; transition: all 0.2s; border-bottom: 2px solid transparent; font-family: inherit; }
         .tab:hover { color: #1e293b; }
         .tab.active { color: #7b091a; border-bottom-color: #7b091a; }
+        .tab-static { cursor: default; }
+        .tab-static:hover { color: #64748b; }
+        .tab-static.active:hover { color: #7b091a; }
 
         .filters { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; align-items: center; background: white; padding: 1rem; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
         .filters input { padding: 0.6rem 1rem; border: 1px solid #cbd5e1; border-radius: 40px; font-size: 0.95rem; min-width: 250px; background: white; }
@@ -71,10 +74,10 @@
         .form-card { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); max-width: 800px; margin: 0 auto; }
         .form-group { margin-bottom: 1.5rem; }
         .form-group label { display: block; font-weight: 600; margin-bottom: 0.5rem; color: #1e293b; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.7rem 1rem; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 0.95rem; transition: border 0.2s; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.7rem 1rem; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 0.95rem; transition: border 0.2s; box-sizing: border-box; font-family: inherit; }
         .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #007bff; box-shadow: 0 0 0 3px rgba(0,123,255,0.1); }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        .btn-submit { background: linear-gradient(135deg, #28a745, #1e7e34); color: white; border: none; padding: 0.8rem 2rem; font-size: 1rem; font-weight: 500; border-radius: 40px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-submit { background: linear-gradient(135deg, #28a745, #1e7e34); color: white; border: none; padding: 0.8rem 2rem; font-size: 1rem; font-weight: 500; border-radius: 40px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; font-family: inherit; }
         .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(40,167,69,0.2); }
         .message { margin-top: 1rem; padding: 0.8rem; border-radius: 12px; }
         .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
@@ -155,9 +158,7 @@
     <div class="menu-overlay"></div>
 
     <main class="main-content">
-        <div class="container" id="appContainer">
-            <!-- Содержимое будет рендериться здесь -->
-        </div>
+        <div class="container" id="appContainer"></div>
     </main>
 
     <footer class="footer">
@@ -168,7 +169,6 @@
     <script src="../../js/mob-menu.js"></script>
     <script type="module">
         import { supabase } from '../../../js/supabase-config.js';
-        import { requireAdmin } from '../../certificates/js/certificates-common.js';
 
         // -------------------- Конфигурация --------------------
         const BUCKET_NAME = 'foreign-agent-files';
@@ -176,32 +176,78 @@
             individual: 'foreign_agents',
             legal: 'foreign_agents_org'
         };
+        const LOGIN_PAGE = '../../login.html';
 
         // -------------------- Состояние --------------------
         let currentUser = null;
-        let currentPage = 'home'; // home, all, add, edit, view
+        let currentPage = 'home';
         let currentType = 'individual';
         let currentId = null;
         let allData = [];
-        let tempFiles = { photos: [], documents: [] }; // для загрузки в add/edit
+        let tempFiles = { photos: [], documents: [] };
 
-        // -------------------- DOM ссылки --------------------
         const container = document.getElementById('appContainer');
+
+        // -------------------- Проверка администратора --------------------
+        // Доступ только если пользователь авторизован И в public.users его role = 'admin'
+        async function requireAdmin() {
+            try {
+                const { data: { user }, error: userError } = await supabase.auth.getUser();
+                if (userError || !user) {
+                    window.location.href = LOGIN_PAGE;
+                    return false;
+                }
+                const { data: userData, error: roleError } = await supabase
+                    .from('users')
+                    .select('role')
+                    .eq('id', user.id)
+                    .maybeSingle();
+
+                if (roleError) {
+                    console.error('Ошибка проверки роли:', roleError);
+                    alert('Не удалось проверить права доступа. Попробуйте позже.');
+                    window.location.href = LOGIN_PAGE;
+                    return false;
+                }
+                if (!userData || userData.role !== 'admin') {
+                    alert('Доступ запрещён. Требуется роль администратора.');
+                    window.location.href = LOGIN_PAGE;
+                    return false;
+                }
+                return true;
+            } catch (e) {
+                console.error('requireAdmin error:', e);
+                window.location.href = LOGIN_PAGE;
+                return false;
+            }
+        }
 
         // -------------------- Вспомогательные функции --------------------
         function escapeHTML(unsafe) {
-            if (!unsafe) return '';
-            return unsafe.replace(/[&<>]/g, m => (m === '&' ? '&amp;' : m === '<' ? '&lt;' : m === '>' ? '&gt;' : m));
+            if (unsafe === null || unsafe === undefined) return '';
+            return String(unsafe).replace(/[&<>"']/g, m => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[m]));
         }
 
         function formatDate(dateStr) {
             if (!dateStr) return '—';
-            try { return new Date(dateStr).toLocaleDateString('ru-RU'); } catch { return dateStr; }
+            // Явно обрабатываем YYYY-MM-DD, чтобы не сдвигать день из-за часового пояса
+            const isoMatch = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (isoMatch) return `${isoMatch[3]}.${isoMatch[2]}.${isoMatch[1]}`;
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return '—';
+            return d.toLocaleDateString('ru-RU');
         }
 
-        // Преобразует дату в формат YYYY-MM-DD для input type="date"
         function formatDateForInput(dateStr) {
             if (!dateStr) return '';
+            const isoMatch = String(dateStr).match(/^(\d{4}-\d{2}-\d{2})/);
+            if (isoMatch) return isoMatch[1];
             try {
                 const d = new Date(dateStr);
                 if (isNaN(d.getTime())) return '';
@@ -214,14 +260,18 @@
 
         function linkifyList(text) {
             if (!text || text === '—') return '—';
-            let items = text.split(',').map(s => s.trim()).filter(s => s);
-            let linked = items.map(item => {
-                if (item.includes('@') && !item.startsWith('http')) return `<a href="mailto:${escapeHTML(item)}">${escapeHTML(item)}</a>`;
+            const items = String(text).split(',').map(s => s.trim()).filter(Boolean);
+            const linked = items.map(item => {
+                if (item.includes('@') && !item.startsWith('http')) {
+                    return `<a href="mailto:${escapeHTML(item)}">${escapeHTML(item)}</a>`;
+                }
+                if (/^https?:\/\//i.test(item)) {
+                    return `<a href="${escapeHTML(item)}" target="_blank" rel="noopener">${escapeHTML(item)}</a>`;
+                }
                 if (/^[\+]?[\d\s\(\)\-]{5,}$/.test(item.replace(/\s/g, ''))) {
-                    let cleaned = item.replace(/[^\d+]/g, '');
+                    const cleaned = item.replace(/[^\d+]/g, '');
                     return `<a href="tel:${escapeHTML(cleaned)}">${escapeHTML(item)}</a>`;
                 }
-                if (/^https?:\/\//i.test(item)) return `<a href="${escapeHTML(item)}" target="_blank">${escapeHTML(item)}</a>`;
                 return escapeHTML(item);
             });
             return linked.join(', ');
@@ -240,12 +290,25 @@
         }
 
         function showMessage(msg, type) {
-            const el = document.getElementById('message') || document.createElement('div');
-            if (!el.id) { el.id = 'message'; document.querySelector('.form-card')?.appendChild(el); }
+            let el = document.getElementById('message');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'message';
+                el.className = 'message hidden';
+                // Куда вставить: если есть .form-card — туда; иначе в начало container
+                const formCard = document.querySelector('.form-card');
+                if (formCard) formCard.appendChild(el);
+                else container.insertBefore(el, container.firstChild);
+            }
             el.textContent = msg;
             el.className = `message ${type}`;
             el.classList.remove('hidden');
-            setTimeout(() => el.classList.add('hidden'), 5000);
+            clearTimeout(window._msgTimer);
+            window._msgTimer = setTimeout(() => el.classList.add('hidden'), 5000);
+        }
+
+        function resetTempFiles() {
+            tempFiles = { photos: [], documents: [] };
         }
 
         // -------------------- Навигация --------------------
@@ -253,7 +316,6 @@
             currentPage = page;
             if (params.type) currentType = params.type;
             if (params.id) currentId = params.id;
-            // Обновляем URL без перезагрузки
             const url = new URL(window.location);
             url.searchParams.set('page', page);
             if (params.type) url.searchParams.set('type', params.type);
@@ -285,25 +347,31 @@
                     <div class="stat-card"><div class="stat-number" id="totalLegal">0</div><div class="stat-label">Юридические лица</div></div>
                 </div>
                 <div class="action-buttons">
-                    <a href="#" class="btn-primary btn-large" onclick="window.navigate('add', {type:'individual'})"><i class="fas fa-user-plus"></i> Добавить физ. лицо</a>
-                    <a href="#" class="btn-primary btn-large" onclick="window.navigate('add', {type:'legal'})"><i class="fas fa-building"></i> Добавить юр. лицо</a>
-                    <a href="#" class="btn-primary btn-large" onclick="window.navigate('all')"><i class="fas fa-list"></i> Все записи</a>
+                    <a href="#" class="btn-primary btn-large" onclick="window.navigate('add', {type:'individual'}); return false;"><i class="fas fa-user-plus"></i> Добавить физ. лицо</a>
+                    <a href="#" class="btn-primary btn-large" onclick="window.navigate('add', {type:'legal'}); return false;"><i class="fas fa-building"></i> Добавить юр. лицо</a>
+                    <a href="#" class="btn-primary btn-large" onclick="window.navigate('all'); return false;"><i class="fas fa-list"></i> Все записи</a>
                 </div>
             `;
             loadStats();
         }
 
         async function loadStats() {
-            const { count: individuals } = await supabase.schema('registry').from(TABLES.individual).select('*', { count: 'exact', head: true });
-            const { count: legal } = await supabase.schema('registry').from(TABLES.legal).select('*', { count: 'exact', head: true });
-            document.getElementById('totalIndividuals').textContent = individuals ?? 0;
-            document.getElementById('totalLegal').textContent = legal ?? 0;
+            try {
+                const { count: individuals } = await supabase.schema('registry').from(TABLES.individual).select('*', { count: 'exact', head: true });
+                const { count: legal } = await supabase.schema('registry').from(TABLES.legal).select('*', { count: 'exact', head: true });
+                const iEl = document.getElementById('totalIndividuals');
+                const lEl = document.getElementById('totalLegal');
+                if (iEl) iEl.textContent = individuals ?? 0;
+                if (lEl) lEl.textContent = legal ?? 0;
+            } catch (e) {
+                console.error('loadStats error:', e);
+            }
         }
 
         // -------------------- ALL --------------------
         async function renderAll() {
             container.innerHTML = `
-                <div class="back-link"><a href="#" onclick="window.navigate('home')"><i class="fas fa-arrow-left"></i> На главную</a></div>
+                <div class="back-link"><a href="#" onclick="window.navigate('home'); return false;"><i class="fas fa-arrow-left"></i> На главную</a></div>
                 <h1 class="page-title">Все записи</h1>
                 <p class="page-description">Полный список реестра иностранных агентов</p>
                 <div class="tabs">
@@ -321,7 +389,6 @@
                     <tbody id="appsTableBody"></tbody>
                 </table>
             `;
-            // Обработчики вкладок
             document.querySelectorAll('.tab').forEach(tab => {
                 tab.addEventListener('click', () => {
                     currentType = tab.dataset.type;
@@ -336,21 +403,24 @@
 
         async function loadAllData() {
             const loading = document.getElementById('loadingAll');
-            loading.style.display = 'block';
+            if (loading) loading.style.display = 'block';
             const table = getTable();
             const { data, error } = await supabase.schema('registry').from(table).select('*').order('serial_number', { ascending: true });
-            loading.style.display = 'none';
+            if (loading) loading.style.display = 'none';
             if (error) {
-                document.getElementById('appsTableBody').innerHTML = `<tr><td colspan="10" class="error">Ошибка: ${error.message}</td></tr>`;
+                const tbody = document.getElementById('appsTableBody');
+                if (tbody) tbody.innerHTML = `<tr><td colspan="10" class="error">Ошибка: ${escapeHTML(error.message)}</td></tr>`;
                 return;
             }
             allData = data || [];
             applyFilters();
-            document.getElementById('allTable').style.display = 'table';
+            const t = document.getElementById('allTable');
+            if (t) t.style.display = 'table';
         }
 
         function applyFilters() {
-            const search = document.getElementById('searchInput').value.trim().toLowerCase();
+            const searchEl = document.getElementById('searchInput');
+            const search = (searchEl?.value || '').trim().toLowerCase();
             let filtered = allData;
             if (search) {
                 if (currentType === 'individual') {
@@ -367,13 +437,15 @@
                     );
                 }
             }
-            document.getElementById('totalCount').textContent = `Всего: ${filtered.length}`;
+            const totalEl = document.getElementById('totalCount');
+            if (totalEl) totalEl.textContent = `Всего: ${filtered.length}`;
             renderAllTable(filtered);
         }
 
         function renderAllTable(data) {
             const tbody = document.getElementById('appsTableBody');
             const thead = document.getElementById('tableHeader');
+            if (!tbody || !thead) return;
             if (!data.length) {
                 tbody.innerHTML = '<tr><td colspan="10" class="no-data">Нет записей</td></tr>';
                 thead.innerHTML = '';
@@ -387,9 +459,9 @@
             }
             thead.innerHTML = `<tr>${headers.map(h => `<th>${escapeHTML(h)}</th>`).join('')}</tr>`;
             tbody.innerHTML = data.map(item => {
-                const serial = item.serial_number || item.id;
-                let row = `<tr data-id="${item.id}" data-type="${currentType}">`;
-                row += `<td data-label="№ п/п">${serial}</td>`;
+                const serial = item.serial_number ?? item.id;
+                let row = `<tr data-id="${escapeHTML(item.id)}" data-type="${escapeHTML(currentType)}">`;
+                row += `<td data-label="№ п/п">${escapeHTML(serial)}</td>`;
                 if (currentType === 'individual') {
                     row += `<td data-label="ФИО">${escapeHTML(item.full_name || '')}</td>`;
                     row += `<td data-label="Псевдоним">${escapeHTML(item.alias || '')}</td>`;
@@ -408,16 +480,17 @@
                 row.addEventListener('click', () => {
                     const id = row.dataset.id;
                     const type = row.dataset.type;
-                    navigate('view', { id, type });
+                    if (id) navigate('view', { id, type });
                 });
             });
         }
 
         // -------------------- ADD --------------------
         function renderAdd() {
+            resetTempFiles();
             const type = currentType;
             container.innerHTML = `
-                <div class="back-link"><a href="#" onclick="window.navigate('home')"><i class="fas fa-arrow-left"></i> На главную</a></div>
+                <div class="back-link"><a href="#" onclick="window.navigate('home'); return false;"><i class="fas fa-arrow-left"></i> На главную</a></div>
                 <h1 class="page-title">Добавление иностранного агента</h1>
                 <p class="page-description">Внесите информацию о лице или организации</p>
                 <div class="form-card">
@@ -451,14 +524,18 @@
                     <div id="message" class="message hidden"></div>
                 </div>
             `;
-            // Обработчики вкладок
+            // Снимаем required со скрытой формы, иначе HTML5 не даст отправить
+            if (type === 'individual') {
+                document.getElementById('legalFields').querySelectorAll('[required]').forEach(el => el.removeAttribute('required'));
+            } else {
+                document.getElementById('individualFields').querySelectorAll('[required]').forEach(el => el.removeAttribute('required'));
+            }
             document.querySelectorAll('.tab').forEach(tab => {
                 tab.addEventListener('click', () => {
                     currentType = tab.dataset.type;
                     navigate('add', { type: currentType });
                 });
             });
-            // Загрузка файлов
             setupFileUpload('photoUpload', 'photoPreview', 'photos');
             setupFileUpload('docUpload', 'docPreview', 'documents');
             document.getElementById('addForm').addEventListener('submit', handleAddSubmit);
@@ -535,8 +612,8 @@
             });
         }
 
-        function renderPreview(container, files, type) {
-            container.innerHTML = '';
+        function renderPreview(previewContainer, files, type) {
+            previewContainer.innerHTML = '';
             files.forEach((file, idx) => {
                 const div = document.createElement('div');
                 div.className = 'file-preview-item';
@@ -548,24 +625,84 @@
                 } else {
                     const span = document.createElement('span');
                     span.textContent = file.name;
+                    span.style.cssText = 'font-size:12px;padding:6px;background:#f1f5f9;border-radius:4px;';
                     div.appendChild(span);
                 }
                 const removeBtn = document.createElement('button');
                 removeBtn.className = 'remove-file';
+                removeBtn.type = 'button';
                 removeBtn.innerHTML = '&times;';
                 removeBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     const arr = type === 'photos' ? tempFiles.photos : tempFiles.documents;
                     arr.splice(idx, 1);
-                    const input = document.getElementById(type === 'photos' ? 'photoUpload' : 'docUpload');
-                    const dataTransfer = new DataTransfer();
-                    arr.forEach(f => dataTransfer.items.add(f));
-                    input.files = dataTransfer.files;
-                    renderPreview(container, arr, type);
+                    const inputEl = document.getElementById(type === 'photos' ? 'photoUpload' : (type === 'photos' ? 'photoUpload' : 'docUpload'));
+                    // Сбрасываем input только если это add-форма; в edit там другие id
+                    try {
+                        const realInput = type === 'photos'
+                            ? (document.getElementById('photoUpload') || document.getElementById('photoUploadEdit'))
+                            : (document.getElementById('docUpload') || document.getElementById('docUploadEdit'));
+                        if (realInput) {
+                            const dt = new DataTransfer();
+                            arr.forEach(f => dt.items.add(f));
+                            realInput.files = dt.files;
+                        }
+                    } catch {}
+                    renderPreview(previewContainer, arr, type);
                 });
                 div.appendChild(removeBtn);
-                container.appendChild(div);
+                previewContainer.appendChild(div);
             });
+        }
+
+        // -------------------- Общий парсер формы (для add и edit) --------------------
+        function collectIndividualData() {
+            return {
+                full_name: document.getElementById('full_name').value.trim(),
+                alias: document.getElementById('alias').value.trim() || null,
+                reason: document.getElementById('reason').value.trim() || null,
+                inclusion_date: document.getElementById('inclusion_date').value || null,
+                exclusion_date: document.getElementById('exclusion_date').value || null,
+                domain: document.getElementById('domain').value.trim() || null,
+                type: document.getElementById('type').value.trim() || null,
+                inn: document.getElementById('inn').value.trim() || null,
+                nss: document.getElementById('nss').value.trim() || null,
+                birth_date: document.getElementById('birth_date').value || null,
+                email: document.getElementById('email').value.trim() || null,
+                phone_number: document.getElementById('phone_number').value.trim() || null,
+                account_number: document.getElementById('account_number').value.trim() || null,
+                bank_name: document.getElementById('bank_name').value.trim() || null,
+                bic: document.getElementById('bic').value.trim() || null,
+                corr_account: document.getElementById('corr_account').value.trim() || null,
+                account_open_date: document.getElementById('account_open_date').value || null,
+                more: document.getElementById('more').value.trim() || null
+            };
+        }
+
+        function collectLegalData() {
+            return {
+                org_name: document.getElementById('org_name').value.trim(),
+                org_short_name: document.getElementById('org_short_name').value.trim() || null,
+                inn: document.getElementById('inn_legal').value.trim() || null,
+                ogrn: document.getElementById('ogrn').value.trim() || null,
+                establishment_date: document.getElementById('establishment_date').value || null,
+                head: document.getElementById('head').value.trim() || null,
+                participants: document.getElementById('participants').value.trim() || null,
+                reason: document.getElementById('reason_legal').value.trim() || null,
+                inclusion_date: document.getElementById('inclusion_date_legal').value || null,
+                exclusion_date: document.getElementById('exclusion_date_legal').value || null,
+                domain: document.getElementById('domain_legal').value.trim() || null,
+                type: document.getElementById('type_legal').value.trim() || null,
+                address: document.getElementById('address').value.trim() || null,
+                email: document.getElementById('email_legal').value.trim() || null,
+                phone_number: document.getElementById('phone_number_legal').value.trim() || null,
+                account_number: document.getElementById('account_number_legal').value.trim() || null,
+                bank_name: document.getElementById('bank_name_legal').value.trim() || null,
+                bic: document.getElementById('bic_legal').value.trim() || null,
+                corr_account: document.getElementById('corr_account_legal').value.trim() || null,
+                account_open_date: document.getElementById('account_open_date_legal').value || null,
+                more: document.getElementById('more_legal').value.trim() || null
+            };
         }
 
         // -------------------- Обработка добавления --------------------
@@ -573,67 +710,38 @@
             e.preventDefault();
             const type = currentType;
             const table = getTable();
-            let data = {};
-            if (type === 'individual') {
-                data = {
-                    full_name: document.getElementById('full_name').value.trim(),
-                    alias: document.getElementById('alias').value.trim() || null,
-                    reason: document.getElementById('reason').value.trim() || null,
-                    inclusion_date: document.getElementById('inclusion_date').value || null,
-                    exclusion_date: document.getElementById('exclusion_date').value || null,
-                    domain: document.getElementById('domain').value.trim() || null,
-                    type: document.getElementById('type').value.trim() || null,
-                    inn: document.getElementById('inn').value.trim() || null,
-                    nss: document.getElementById('nss').value.trim() || null,
-                    birth_date: document.getElementById('birth_date').value || null,
-                    email: document.getElementById('email').value.trim() || null,
-                    phone_number: document.getElementById('phone_number').value.trim() || null,
-                    account_number: document.getElementById('account_number').value.trim() || null,
-                    bank_name: document.getElementById('bank_name').value.trim() || null,
-                    bic: document.getElementById('bic').value.trim() || null,
-                    corr_account: document.getElementById('corr_account').value.trim() || null,
-                    account_open_date: document.getElementById('account_open_date').value || null,
-                    more: document.getElementById('more').value.trim() || null
-                };
-                if (!data.full_name) { showMessage('Полное имя обязательно', 'error-msg'); return; }
-            } else {
-                data = {
-                    org_name: document.getElementById('org_name').value.trim(),
-                    org_short_name: document.getElementById('org_short_name').value.trim() || null,
-                    inn: document.getElementById('inn_legal').value.trim() || null,
-                    ogrn: document.getElementById('ogrn').value.trim() || null,
-                    establishment_date: document.getElementById('establishment_date').value || null,
-                    head: document.getElementById('head').value.trim() || null,
-                    participants: document.getElementById('participants').value.trim() || null,
-                    reason: document.getElementById('reason_legal').value.trim() || null,
-                    inclusion_date: document.getElementById('inclusion_date_legal').value || null,
-                    exclusion_date: document.getElementById('exclusion_date_legal').value || null,
-                    domain: document.getElementById('domain_legal').value.trim() || null,
-                    type: document.getElementById('type_legal').value.trim() || null,
-                    address: document.getElementById('address').value.trim() || null,
-                    email: document.getElementById('email_legal').value.trim() || null,
-                    phone_number: document.getElementById('phone_number_legal').value.trim() || null,
-                    account_number: document.getElementById('account_number_legal').value.trim() || null,
-                    bank_name: document.getElementById('bank_name_legal').value.trim() || null,
-                    bic: document.getElementById('bic_legal').value.trim() || null,
-                    corr_account: document.getElementById('corr_account_legal').value.trim() || null,
-                    account_open_date: document.getElementById('account_open_date_legal').value || null,
-                    more: document.getElementById('more_legal').value.trim() || null
-                };
-                if (!data.org_name) { showMessage('Наименование обязательно', 'error-msg'); return; }
+            let data = type === 'individual' ? collectIndividualData() : collectLegalData();
+
+            if (type === 'individual' && !data.full_name) {
+                showMessage('Полное имя обязательно', 'error-msg');
+                return;
             }
+            if (type === 'legal' && !data.org_name) {
+                showMessage('Наименование обязательно', 'error-msg');
+                return;
+            }
+
             data.created_at = new Date().toISOString();
             data.updated_at = new Date().toISOString();
 
-            const photoPaths = await uploadFiles(tempFiles.photos, `photos/${type}`);
-            const docPaths = await uploadFiles(tempFiles.documents, `docs/${type}`);
-            if (photoPaths.length) data.photo_paths = photoPaths;
-            if (docPaths.length) data.document_paths = docPaths;
+            try {
+                const photoPaths = await uploadFiles(tempFiles.photos, `photos/${type}`);
+                const docPaths = await uploadFiles(tempFiles.documents, `docs/${type}`);
+                if (photoPaths.length) data.photo_paths = photoPaths;
+                if (docPaths.length) data.document_paths = docPaths;
 
-            const { error } = await supabase.schema('registry').from(table).insert(data);
-            if (error) { showMessage('Ошибка: ' + error.message, 'error-msg'); return; }
-            showMessage('Запись добавлена', 'success');
-            setTimeout(() => navigate('home'), 1500);
+                const { error } = await supabase.schema('registry').from(table).insert(data);
+                if (error) {
+                    showMessage('Ошибка: ' + error.message, 'error-msg');
+                    return;
+                }
+                resetTempFiles();
+                showMessage('Запись добавлена', 'success');
+                setTimeout(() => navigate('home'), 1500);
+            } catch (err) {
+                console.error('handleAddSubmit error:', err);
+                showMessage('Ошибка сохранения: ' + err.message, 'error-msg');
+            }
         }
 
         async function uploadFiles(files, folder) {
@@ -652,25 +760,28 @@
         // -------------------- EDIT --------------------
         async function renderEdit() {
             const id = currentId;
-            const type = currentType;
+            const recordType = currentType; // фиксируем тип — при редактировании его менять нельзя
             if (!id) { navigate('home'); return; }
             const table = getTable();
             const { data, error } = await supabase.schema('registry').from(table).select('*').eq('id', id).single();
             if (error || !data) { showMessage('Запись не найдена', 'error-msg'); navigate('home'); return; }
 
+            resetTempFiles();
+
             container.innerHTML = `
-                <div class="back-link"><a href="#" onclick="window.navigate('view', {id:'${id}', type:'${type}'})"><i class="fas fa-arrow-left"></i> Назад</a></div>
+                <div class="back-link"><a href="#" onclick="window.navigate('view', {id:'${escapeHTML(String(id))}', type:'${escapeHTML(recordType)}'}); return false;"><i class="fas fa-arrow-left"></i> Назад</a></div>
                 <h1 class="page-title">Редактирование записи</h1>
+                <p class="page-description">Тип записи: ${recordType === 'individual' ? '👤 Физическое лицо' : '🏢 Юридическое лицо'}</p>
                 <div class="form-card">
                     <div class="tabs">
-                        <button class="tab ${type === 'individual' ? 'active' : ''}" data-type="individual">Физическое лицо</button>
-                        <button class="tab ${type === 'legal' ? 'active' : ''}" data-type="legal">Юридическое лицо</button>
+                        <span class="tab tab-static ${recordType === 'individual' ? 'active' : ''}">Физическое лицо</span>
+                        <span class="tab tab-static ${recordType === 'legal' ? 'active' : ''}">Юридическое лицо</span>
                     </div>
                     <form id="editForm">
-                        <div id="individualFields" style="${type === 'individual' ? 'display:block' : 'display:none'}">
+                        <div id="individualFields" style="${recordType === 'individual' ? 'display:block' : 'display:none'}">
                             ${buildIndividualForm(data)}
                         </div>
-                        <div id="legalFields" style="${type === 'legal' ? 'display:block' : 'display:none'}">
+                        <div id="legalFields" style="${recordType === 'legal' ? 'display:block' : 'display:none'}">
                             ${buildLegalForm(data)}
                         </div>
                         <div class="form-group">
@@ -679,7 +790,7 @@
                                 <input type="file" id="photoUploadEdit" accept="image/*" multiple>
                                 <div id="photoPreviewEdit" class="file-preview"></div>
                             </div>
-                            ${data.photo_paths && data.photo_paths.length ? `<div>Существующие фото: ${data.photo_paths.length}</div>` : ''}
+                            ${data.photo_paths && data.photo_paths.length ? `<div style="font-size:0.9rem;color:#64748b;margin-top:0.5rem;">Существующие фото: ${data.photo_paths.length}</div>` : ''}
                         </div>
                         <div class="form-group">
                             <label>Документы (можно добавить новые)</label>
@@ -687,121 +798,64 @@
                                 <input type="file" id="docUploadEdit" multiple>
                                 <div id="docPreviewEdit" class="file-preview"></div>
                             </div>
-                            ${data.document_paths && data.document_paths.length ? `<div>Существующие документы: ${data.document_paths.length}</div>` : ''}
+                            ${data.document_paths && data.document_paths.length ? `<div style="font-size:0.9rem;color:#64748b;margin-top:0.5rem;">Существующие документы: ${data.document_paths.length}</div>` : ''}
                         </div>
                         <button type="submit" class="btn-submit"><i class="fas fa-save"></i> Обновить</button>
                     </form>
                     <div id="message" class="message hidden"></div>
                 </div>
             `;
-            // Обработчик переключения вкладок в режиме редактирования
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.addEventListener('click', () => {
-                    const t = tab.dataset.type;
-                    // Показываем/скрываем блоки
-                    document.getElementById('individualFields').style.display = t === 'individual' ? 'block' : 'none';
-                    document.getElementById('legalFields').style.display = t === 'legal' ? 'block' : 'none';
-                    // Убираем/добавляем required у соответствующих полей
-                    const indFields = document.getElementById('individualFields').querySelectorAll('[required]');
-                    const legFields = document.getElementById('legalFields').querySelectorAll('[required]');
-                    if (t === 'individual') {
-                        indFields.forEach(el => el.setAttribute('required', 'required'));
-                        legFields.forEach(el => el.removeAttribute('required'));
-                    } else {
-                        legFields.forEach(el => el.setAttribute('required', 'required'));
-                        indFields.forEach(el => el.removeAttribute('required'));
-                    }
-                    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-                    tab.classList.add('active');
-                    // Обновляем currentType для сохранения
-                    currentType = t;
-                });
-            });
-            // При инициализации убедимся, что required установлены правильно
-            const indFields = document.getElementById('individualFields').querySelectorAll('[required]');
-            const legFields = document.getElementById('legalFields').querySelectorAll('[required]');
-            if (type === 'individual') {
-                indFields.forEach(el => el.setAttribute('required', 'required'));
-                legFields.forEach(el => el.removeAttribute('required'));
+
+            // Снимаем required со скрытой формы
+            if (recordType === 'individual') {
+                document.getElementById('legalFields').querySelectorAll('[required]').forEach(el => el.removeAttribute('required'));
             } else {
-                legFields.forEach(el => el.setAttribute('required', 'required'));
-                indFields.forEach(el => el.removeAttribute('required'));
+                document.getElementById('individualFields').querySelectorAll('[required]').forEach(el => el.removeAttribute('required'));
             }
 
-            // Загрузка файлов
             setupFileUpload('photoUploadEdit', 'photoPreviewEdit', 'photos');
             setupFileUpload('docUploadEdit', 'docPreviewEdit', 'documents');
-            document.getElementById('editForm').addEventListener('submit', (e) => handleEditSubmit(e, data));
+            document.getElementById('editForm').addEventListener('submit', (e) => handleEditSubmit(e, data, recordType));
         }
 
-        async function handleEditSubmit(e, oldData) {
+        async function handleEditSubmit(e, oldData, recordType) {
             e.preventDefault();
-            const type = currentType;
-            const table = getTable();
-            let data = {};
-            if (type === 'individual') {
-                data = {
-                    full_name: document.getElementById('full_name').value.trim(),
-                    alias: document.getElementById('alias').value.trim() || null,
-                    reason: document.getElementById('reason').value.trim() || null,
-                    inclusion_date: document.getElementById('inclusion_date').value || null,
-                    exclusion_date: document.getElementById('exclusion_date').value || null,
-                    domain: document.getElementById('domain').value.trim() || null,
-                    type: document.getElementById('type').value.trim() || null,
-                    inn: document.getElementById('inn').value.trim() || null,
-                    nss: document.getElementById('nss').value.trim() || null,
-                    birth_date: document.getElementById('birth_date').value || null,
-                    email: document.getElementById('email').value.trim() || null,
-                    phone_number: document.getElementById('phone_number').value.trim() || null,
-                    account_number: document.getElementById('account_number').value.trim() || null,
-                    bank_name: document.getElementById('bank_name').value.trim() || null,
-                    bic: document.getElementById('bic').value.trim() || null,
-                    corr_account: document.getElementById('corr_account').value.trim() || null,
-                    account_open_date: document.getElementById('account_open_date').value || null,
-                    more: document.getElementById('more').value.trim() || null
-                };
-                if (!data.full_name) { showMessage('Полное имя обязательно', 'error-msg'); return; }
-            } else {
-                data = {
-                    org_name: document.getElementById('org_name').value.trim(),
-                    org_short_name: document.getElementById('org_short_name').value.trim() || null,
-                    inn: document.getElementById('inn_legal').value.trim() || null,
-                    ogrn: document.getElementById('ogrn').value.trim() || null,
-                    establishment_date: document.getElementById('establishment_date').value || null,
-                    head: document.getElementById('head').value.trim() || null,
-                    participants: document.getElementById('participants').value.trim() || null,
-                    reason: document.getElementById('reason_legal').value.trim() || null,
-                    inclusion_date: document.getElementById('inclusion_date_legal').value || null,
-                    exclusion_date: document.getElementById('exclusion_date_legal').value || null,
-                    domain: document.getElementById('domain_legal').value.trim() || null,
-                    type: document.getElementById('type_legal').value.trim() || null,
-                    address: document.getElementById('address').value.trim() || null,
-                    email: document.getElementById('email_legal').value.trim() || null,
-                    phone_number: document.getElementById('phone_number_legal').value.trim() || null,
-                    account_number: document.getElementById('account_number_legal').value.trim() || null,
-                    bank_name: document.getElementById('bank_name_legal').value.trim() || null,
-                    bic: document.getElementById('bic_legal').value.trim() || null,
-                    corr_account: document.getElementById('corr_account_legal').value.trim() || null,
-                    account_open_date: document.getElementById('account_open_date_legal').value || null,
-                    more: document.getElementById('more_legal').value.trim() || null
-                };
-                if (!data.org_name) { showMessage('Наименование обязательно', 'error-msg'); return; }
+            const table = TABLES[recordType];
+            let data = recordType === 'individual' ? collectIndividualData() : collectLegalData();
+
+            if (recordType === 'individual' && !data.full_name) {
+                showMessage('Полное имя обязательно', 'error-msg');
+                return;
             }
+            if (recordType === 'legal' && !data.org_name) {
+                showMessage('Наименование обязательно', 'error-msg');
+                return;
+            }
+
             data.updated_at = new Date().toISOString();
 
-            const newPhotos = tempFiles.photos || [];
-            const newDocs = tempFiles.documents || [];
-            const photoPaths = await uploadFiles(newPhotos, `photos/${type}`);
-            const docPaths = await uploadFiles(newDocs, `docs/${type}`);
-            const existingPhotos = oldData.photo_paths || [];
-            const existingDocs = oldData.document_paths || [];
-            if (photoPaths.length) data.photo_paths = [...existingPhotos, ...photoPaths];
-            if (docPaths.length) data.document_paths = [...existingDocs, ...docPaths];
+            try {
+                const newPhotos = tempFiles.photos || [];
+                const newDocs = tempFiles.documents || [];
+                const photoPaths = await uploadFiles(newPhotos, `photos/${recordType}`);
+                const docPaths = await uploadFiles(newDocs, `docs/${recordType}`);
+                const existingPhotos = oldData.photo_paths || [];
+                const existingDocs = oldData.document_paths || [];
+                if (photoPaths.length) data.photo_paths = [...existingPhotos, ...photoPaths];
+                if (docPaths.length) data.document_paths = [...existingDocs, ...docPaths];
 
-            const { error } = await supabase.schema('registry').from(table).update(data).eq('id', currentId);
-            if (error) { showMessage('Ошибка: ' + error.message, 'error-msg'); return; }
-            showMessage('Запись обновлена', 'success');
-            setTimeout(() => navigate('view', { id: currentId, type: currentType }), 1500);
+                const { error } = await supabase.schema('registry').from(table).update(data).eq('id', currentId);
+                if (error) {
+                    showMessage('Ошибка: ' + error.message, 'error-msg');
+                    return;
+                }
+                resetTempFiles();
+                showMessage('Запись обновлена', 'success');
+                setTimeout(() => navigate('view', { id: currentId, type: recordType }), 1500);
+            } catch (err) {
+                console.error('handleEditSubmit error:', err);
+                showMessage('Ошибка сохранения: ' + err.message, 'error-msg');
+            }
         }
 
         // -------------------- VIEW --------------------
@@ -814,135 +868,4 @@
             if (error || !data) { showMessage('Запись не найдена', 'error-msg'); navigate('home'); return; }
 
             const photoUrls = await getSignedUrls(data.photo_paths || []);
-            const docUrls = await getSignedUrls(data.document_paths || []);
-
-            container.innerHTML = `
-                <div class="back-link"><a href="#" onclick="window.navigate('all')"><i class="fas fa-arrow-left"></i> Вернуться к списку</a></div>
-                <h1 class="page-title">Просмотр записи</h1>
-                <div class="app-details">
-                    <div class="photo-section">
-                        <div>
-                            ${photoUrls.length ? `<img class="photo-main" src="${photoUrls[0]}" alt="Фото" id="viewMainPhoto">` : '<div class="photo-main" style="background:#f0f0f0;display:flex;align-items:center;justify-content:center;color:#999;">Нет фото</div>'}
-                            <div class="photo-thumbnails" id="viewThumbnails">
-                                ${photoUrls.map((url, i) => `<img src="${url}" class="thumbnail ${i===0?'active':''}" data-index="${i}">`).join('')}
-                            </div>
-                        </div>
-                        <div style="flex:1;">
-                            <table class="details-table" id="viewDetailsTable"></table>
-                        </div>
-                    </div>
-                    <div style="margin-top:1.5rem;border-top:1px solid #e2e8f0;padding-top:1rem;">
-                        <h4>📄 Документы</h4>
-                        <div class="documents-list">
-                            ${docUrls.length ? docUrls.map(url => `<a href="${url}" target="_blank" class="document-link"><i class="fas fa-file-pdf"></i> Документ</a>`).join('') : 'Нет документов'}
-                        </div>
-                    </div>
-                    <div class="action-buttons" style="margin-top:1.5rem;">
-                        <a href="#" class="btn btn-primary" onclick="window.navigate('edit', {id:'${id}', type:'${type}'})"><i class="fas fa-edit"></i> Редактировать</a>
-                        <button class="btn btn-danger" id="deleteBtn"><i class="fas fa-trash-alt"></i> Удалить</button>
-                    </div>
-                </div>
-            `;
-
-            // Заполняем таблицу деталей
-            let fields = [];
-            if (type === 'individual') {
-                fields = [
-                    ['№ п/п', data.serial_number || data.id],
-                    ['ФИО', data.full_name],
-                    ['Псевдоним', data.alias || '—'],
-                    ['Основания', data.reason || '—'],
-                    ['Дата включения', formatDate(data.inclusion_date)],
-                    ['Дата исключения', formatDate(data.exclusion_date)],
-                    ['Домены', linkifyList(data.domain || '—')],
-                    ['Тип', data.type || '—'],
-                    ['ИНН', data.inn || '—'],
-                    ['СНИЛС', data.nss || '—'],
-                    ['Дата рождения', data.birth_date ? formatDate(data.birth_date) : '—'],
-                    ['Email', linkifyList(data.email || '—')],
-                    ['Телефоны', linkifyList(data.phone_number || '—')],
-                    ['Спецсчёт', data.account_number || '—'],
-                    ['Банк', data.bank_name || '—'],
-                    ['БИК', data.bic || '—'],
-                    ['Корр. счёт', data.corr_account || '—'],
-                    ['Дата открытия счёта', formatDate(data.account_open_date)],
-                    ['Доп. данные', data.more || '—']
-                ];
-            } else {
-                fields = [
-                    ['№ п/п', data.serial_number || data.id],
-                    ['Полное наименование', data.org_name],
-                    ['Краткое название', data.org_short_name || '—'],
-                    ['ИНН', data.inn || '—'],
-                    ['ОГРН', data.ogrn || '—'],
-                    ['Дата образования', formatDate(data.establishment_date)],
-                    ['Руководитель', data.head || '—'],
-                    ['Участники', data.participants || '—'],
-                    ['Основания', data.reason || '—'],
-                    ['Дата включения', formatDate(data.inclusion_date)],
-                    ['Дата исключения', formatDate(data.exclusion_date)],
-                    ['Домены', linkifyList(data.domain || '—')],
-                    ['Тип', data.type || '—'],
-                    ['Адрес', data.address || '—'],
-                    ['Email', linkifyList(data.email || '—')],
-                    ['Телефоны', linkifyList(data.phone_number || '—')],
-                    ['Спецсчёт', data.account_number || '—'],
-                    ['Банк', data.bank_name || '—'],
-                    ['БИК', data.bic || '—'],
-                    ['Корр. счёт', data.corr_account || '—'],
-                    ['Дата открытия счёта', formatDate(data.account_open_date)],
-                    ['Доп. данные', data.more || '—']
-                ];
-            }
-            const tableEl = document.getElementById('viewDetailsTable');
-            tableEl.innerHTML = fields.map(([label, value]) => `<tr><th>${escapeHTML(label)}</th><td>${value}</td></tr>`).join('');
-
-            // Обработка миниатюр
-            document.querySelectorAll('.thumbnail').forEach(thumb => {
-                thumb.addEventListener('click', () => {
-                    document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
-                    thumb.classList.add('active');
-                    document.getElementById('viewMainPhoto').src = thumb.src;
-                });
-            });
-
-            document.getElementById('deleteBtn').addEventListener('click', async () => {
-                if (!confirm('Удалить запись?')) return;
-                const { error } = await supabase.schema('registry').from(table).delete().eq('id', id);
-                if (error) { alert('Ошибка: ' + error.message); return; }
-                alert('Запись удалена');
-                navigate('all');
-            });
-        }
-
-        // -------------------- Инициализация --------------------
-        window.navigate = navigate;
-
-        document.addEventListener('DOMContentLoaded', async () => {
-            if (!await requireAdmin()) return;
-
-            const { data: { user } } = await supabase.auth.getUser();
-            if (user?.email) document.getElementById('adminEmail').textContent = user.email;
-            currentUser = user;
-
-            const params = new URLSearchParams(window.location.search);
-            const page = params.get('page') || 'home';
-            const type = params.get('type') || 'individual';
-            const id = params.get('id');
-            navigate(page, { type, id });
-
-            document.getElementById('logoutBtn').addEventListener('click', async () => {
-                await supabase.auth.signOut();
-                window.location.href = '../../login.html';
-            });
-
-            window.addEventListener('popstate', (e) => {
-                if (e.state) {
-                    const { page, params } = e.state;
-                    navigate(page, params);
-                }
-            });
-        });
-    </script>
-</body>
-</html>
+            const docUrls = await getSigned
